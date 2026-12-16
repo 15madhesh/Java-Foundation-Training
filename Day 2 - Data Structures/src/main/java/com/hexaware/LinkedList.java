@@ -47,4 +47,47 @@ public class LinkedList {
         newnode.next = temp.next;
         temp.next = newnode;
     }
+    public static void deleteatend() {
+        if (head == null) {
+            return;
+        }
+        if (head.next == null) {
+            head = null;
+            return;
+        }
+        Node temp = head;
+        while (temp.next.next != null) {
+            temp = temp.next;
+        }
+        temp.next = null;
+    }
+    public static void deleteatstart() {
+        if (head == null) {
+            System.out.println("List is empty");
+            return;
+        }
+        head = head.next;
+    }
+    public static void deleteatpos(int pos) {
+        if (head == null) {
+            return;
+        }
+        if (pos == 1) {
+            head = head.next;
+            return;
+        }
+        Node temp = head;
+        for (int i = 1; i < pos - 1; i++) {
+            if (temp.next == null) {
+                System.out.println("Invalid position");
+                return;
+            }
+            temp = temp.next;
+        }
+        if (temp.next == null) {
+            System.out.println("Invalid position");
+            return;
+        }
+        temp.next = temp.next.next;
+    }
 }
