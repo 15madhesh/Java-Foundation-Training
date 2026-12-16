@@ -1,0 +1,53 @@
+1. Order Searching – Linear Search and Binary Search
+- Data Structure: ArrayList is used to store order records because it allows dynamic storage and easy access to elements.
+- Linear Search: Checks each order sequentially until the required order ID is found.
+  - Time Complexity: Best – O(1), Average/Worst – O(n).
+  - Space Complexity: O(1).
+- Binary Search: Repeatedly divides the sorted order list into two halves to locate an order ID.
+  - Time Complexity: Best – O(1), Average/Worst – O(log n).
+  - Space Complexity: O(1).
+- Linear Search works on unsorted data, whereas Binary Search provides faster searching when order IDs are sorted.
+
+2. Order Sorting – Bubble Sort and Merge Sort
+- Data Structure: Array or ArrayList is used to store orders and perform sorting operations.
+- Bubble Sort: Compares adjacent order amounts and swaps them to arrange orders in descending order.
+  - Time Complexity: Best – O(n); Average/Worst – O(n²).
+  - Space Complexity: O(1).
+- Merge Sort: Divides the order list into smaller sections, sorts them, and merges them.
+  - Time Complexity: Best/Average/Worst – O(n log n).
+  - Space Complexity: O(n).
+- Built-in Sorting: Java's Collections.sort() or List.sort() provides an optimized sorting implementation.
+- Bubble Sort is simple to understand, while Merge Sort handles larger datasets efficiently.
+
+3. Duplicate Order Detection – Hashing
+- Data Structure: HashSet is used to identify duplicate combinations of customer ID, order amount, and order creation time (within the same minute).
+- Time Complexity: Average – O(n) for processing all orders.
+- Space Complexity: O(n).
+- HashSet provides fast insertion and lookup. It avoids comparing every order with every other order, making duplicate detection efficient.
+
+4. Undo Operation – Stack
+- Data Structure: A custom Stack is implemented to store previous order states.
+- Operations: Push, Pop, Peek.
+- Time Complexity: Push – O(1), Pop – O(1), Peek – O(1).
+- Space Complexity: O(n).
+- Stack follows the Last In, First Out (LIFO) principle. Therefore, the most recent order modification can be undone first.
+- Built-in Alternative: Java ArrayDeque.
+
+5. Dispatch Management – Queue
+- Data Structure: A custom Queue is implemented to maintain orders waiting for dispatch.
+- Operations: Enqueue, Dequeue, Peek.
+- Time Complexity: O(1) per operation when implemented using a circular array.
+- Space Complexity: O(n).
+- Queue follows the First In, First Out (FIFO) principle, orders are dispatched in the order they enter the dispatch line.
+- Built-in Alternative: Java ArrayDeque.
+
+6. Refund Calculation – Greedy and Dynamic Programming
+- Data Structure: Arrays are used to store available denominations and minimum coin counts.
+- Greedy Algorithm: Selects the largest possible denomination at each step.
+  - Time Complexity: O(k), where k is the number of denominations.
+  - Space Complexity: O(1).
+- Dynamic Programming: Calculates the minimum number of coins required for every amount up to the target.
+  - Time Complexity: O(A × k).
+  - Space Complexity: O(A).
+- Greedy provides a simple and fast solution when denominations support optimal greedy selection. 
+- Dynamic Programming guarantees the minimum number of coins for the given denominations and handles cases where Greedy fails.
