@@ -1,39 +1,52 @@
-package com.hexaware.set1;
+package com.hexaware.set3;
 
 public class Task1 {
+
     static class Node {
-        String data;
+        int data;
         Node left, right;
-        Node(String data) {
+
+        Node(int data) {
             this.data = data;
         }
     }
+
     static Node root = null;
-    static Node insert(Node root, String data) {
+
+    static Node insert(Node root, int code) {
+
         if (root == null) {
-            return new Node(data);
+            return new Node(code);
         }
-        if (data.compareTo(root.data) < 0) {
-            root.left = insert(root.left, data);
-        } else if (data.compareTo(root.data) > 0) {
-            root.right = insert(root.right, data);
+
+        if (code < root.data) {
+            root.left = insert(root.left, code);
+        } else if (code > root.data) {
+            root.right = insert(root.right, code);
         }
+
         return root;
     }
-    static boolean search(Node root, String key) {
+
+    static boolean search(Node root, int code) {
+
         if (root == null) {
             return false;
         }
-        if (root.data.equals(key)) {
+
+        if (root.data == code) {
             return true;
         }
-        if (key.compareTo(root.data) < 0) {
-            return search(root.left, key);
+
+        if (code < root.data) {
+            return search(root.left, code);
         }
-        return search(root.right, key);
+
+        return search(root.right, code);
     }
 
     static void inorder(Node root) {
+
         if (root != null) {
             inorder(root.left);
             System.out.print(root.data + " ");
@@ -41,62 +54,63 @@ public class Task1 {
         }
     }
 
-    static void preorder(Node root) {
-        if (root != null) {
-            System.out.print(root.data + " ");
-            preorder(root.left);
-            preorder(root.right);
+    static int height(Node root) {
+
+        if (root == null) {
+            return -1;
         }
+
+        int left = height(root.left);
+        int right = height(root.right);
+
+        return 1 + Math.max(left, right);
     }
 
-    static void postorder(Node root) {
-        if (root != null) {
-            postorder(root.left);
-            postorder(root.right);
-            System.out.print(root.data + " ");
-        }
-    }
     public static void main(String[] args) {
-        String[] categories = {"Electronics", "Books", "Clothing", "Beauty",
-                "Furniture", "Grocery", "Sports", "Toys", "Mobile", "Laptop"};
-        for (String category : categories) {
-            root = insert(root, category);
+
+        int[] hubs = { 50, 30, 70, 20, 40, 60, 80, 10, 35, 65 };
+
+        for (int code : hubs) {
+            root = insert(root, code);
         }
-        System.out.println("Inorder Traversal:");
+
+        System.out.println("Hub Codes in Sorted Order:");
         inorder(root);
-        System.out.println("\n\nPreorder Traversal:");
-        preorder(root);
-        System.out.println("\n\nPostorder Traversal:");
-        postorder(root);
-        System.out.println("\n\nSearch Electronics: " + search(root, "Electronics"));
-        System.out.println("Search Shoes: " + search(root, "Shoes"));
+
+        System.out.println("\n\nSearch Hub 60: " + search(root, 60));
+        System.out.println("Search Hub 90: " + search(root, 90));
+        System.out.println("\nHeight of BST: " + height(root));
+
+        Node sortedRoot = null;
+        int[] sorted = { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 };
+
+        for (int code : sorted) {
+            sortedRoot = insert(sortedRoot, code);
+        }
+
+        System.out.println("Height with Sorted Input: " + height(sortedRoot));
     }
 }
 
-/**
- * OUTPUT
- *
- * Inorder Traversal:
- * Beauty Books Clothing Electronics Furniture Grocery Laptop Mobile Sports Toys
- *
- * Preorder Traversal:
- * Electronics Books Beauty Clothing Furniture Grocery Sports Mobile Laptop Toys
- *
- * Postorder Traversal:
- * Beauty Clothing Books Laptop Mobile Toys Sports Grocery Furniture Electronics
- *
- * Search Electronics: true
- * Search Shoes: false
- *
- * Search checks whether a category exists.
- * Inorder gives categories in alphabetical order.
- * Preorder visits the root before its children.
- * Postorder visits the root after its children.
- *
- * Time complexity:
- *      	    Average	        Worst
- * Insert	    O(log n)	    O(n)
- * Search	    O(log n)	    O(n)
- * Traversal	O(n)	        O(n)
- *
- */
+
+OUTPUT:
+
+Hub Codes in Sorted Order:
+10 20 30 35 40 50 60 65 70 80
+
+Search Hub 60: true
+Search Hub 90: false
+
+Height of BST: 3
+Height with Sorted Input: 9
+
+BST stores hub codes in a tree structure.
+Insert adds a hub code in the correct position.
+Search checks whether a hub exists.
+Inorder displays hub codes in ascending order.
+Height calculates the longest path from root to leaf.
+
+
+If we insert values in sorted order, every new value goes to the right side. 
+The BST becomes skewed like a linked list.
+For 10 sorted values, height becomes 9 instead of 3.
