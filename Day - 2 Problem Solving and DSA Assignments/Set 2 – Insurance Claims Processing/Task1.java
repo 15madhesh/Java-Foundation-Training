@@ -1,39 +1,46 @@
-package com.hexaware.set1;
+
+package com.hexaware.set2;
 
 public class Task1 {
+
     static class Node {
-        String data;
+        int data;
         Node left, right;
-        Node(String data) {
+
+        Node(int data) {
             this.data = data;
         }
     }
+
     static Node root = null;
-    static Node insert(Node root, String data) {
+    
+    static Node insert(Node root, int id) {
         if (root == null) {
-            return new Node(data);
+            return new Node(id);
         }
-        if (data.compareTo(root.data) < 0) {
-            root.left = insert(root.left, data);
-        } else if (data.compareTo(root.data) > 0) {
-            root.right = insert(root.right, data);
+        if (id < root.data) {
+            root.left = insert(root.left, id);
+        } else if (id > root.data) {
+            root.right = insert(root.right, id);
         }
         return root;
     }
-    static boolean search(Node root, String key) {
+
+    static boolean search(Node root, int id) {
         if (root == null) {
             return false;
         }
-        if (root.data.equals(key)) {
+        if (root.data == id) {
             return true;
         }
-        if (key.compareTo(root.data) < 0) {
-            return search(root.left, key);
+        if (id < root.data) {
+            return search(root.left, id);
         }
-        return search(root.right, key);
+        return search(root.right, id);
     }
 
     static void inorder(Node root) {
+
         if (root != null) {
             inorder(root.left);
             System.out.print(root.data + " ");
@@ -42,61 +49,57 @@ public class Task1 {
     }
 
     static void preorder(Node root) {
+
         if (root != null) {
             System.out.print(root.data + " ");
             preorder(root.left);
             preorder(root.right);
         }
     }
-
+    
     static void postorder(Node root) {
+
         if (root != null) {
             postorder(root.left);
             postorder(root.right);
             System.out.print(root.data + " ");
         }
     }
+
     public static void main(String[] args) {
-        String[] categories = {"Electronics", "Books", "Clothing", "Beauty",
-                "Furniture", "Grocery", "Sports", "Toys", "Mobile", "Laptop"};
-        for (String category : categories) {
-            root = insert(root, category);
+
+        int[] claims = { 105, 103, 108, 101, 104,107, 110, 102, 106, 109};
+
+        for (int id : claims) {
+            root = insert(root, id);
         }
+
         System.out.println("Inorder Traversal:");
         inorder(root);
+
         System.out.println("\n\nPreorder Traversal:");
         preorder(root);
+
         System.out.println("\n\nPostorder Traversal:");
         postorder(root);
-        System.out.println("\n\nSearch Electronics: " + search(root, "Electronics"));
-        System.out.println("Search Shoes: " + search(root, "Shoes"));
+
+        System.out.println("\n\nSearch Claim 107: "+ search(root, 107));
+
+        System.out.println("Search Claim 999: " + search(root, 999));
     }
 }
 
-/**
- * OUTPUT
- *
- * Inorder Traversal:
- * Beauty Books Clothing Electronics Furniture Grocery Laptop Mobile Sports Toys
- *
- * Preorder Traversal:
- * Electronics Books Beauty Clothing Furniture Grocery Sports Mobile Laptop Toys
- *
- * Postorder Traversal:
- * Beauty Clothing Books Laptop Mobile Toys Sports Grocery Furniture Electronics
- *
- * Search Electronics: true
- * Search Shoes: false
- *
- * Search checks whether a category exists.
- * Inorder gives categories in alphabetical order.
- * Preorder visits the root before its children.
- * Postorder visits the root after its children.
- *
- * Time complexity:
- *      	    Average	        Worst
- * Insert	    O(log n)	    O(n)
- * Search	    O(log n)	    O(n)
- * Traversal	O(n)	        O(n)
- *
- */
+
+OUTPUT:
+
+Inorder Traversal:
+101 102 103 104 105 106 107 108 109 110
+
+Preorder Traversal:
+105 103 101 102 104 108 107 106 110 109
+
+Postorder Traversal:
+102 101 104 103 106 107 109 110 108 105
+
+Search Claim 107: true
+Search Claim 999: false
