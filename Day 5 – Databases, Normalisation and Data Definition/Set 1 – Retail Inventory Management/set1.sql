@@ -1,0 +1,579 @@
+use retail;
+-- Task 2 :
+-- 1: create category table
+
+create table category (
+    category_id int primary key,
+    category_name varchar(50) unique not null
+) engine = innodb;
+
+
+-- 2: create supplier table
+
+create table supplier (
+    supplier_id int primary key,
+    supplier_name varchar(50) not null,
+    supplier_phone varchar(15) unique not null
+) engine = innodb;
+
+
+--  3: create product table
+
+create table product (
+    sku varchar(20) primary key,
+    product_name varchar(100) not null,
+    category_id int not null,
+    supplier_id int not null,
+
+    foreign key (category_id)
+    references category(category_id)
+    on delete restrict
+    on update cascade,
+
+    foreign key (supplier_id)
+    references supplier(supplier_id)
+    on delete restrict
+    on update cascade
+) engine = innodb;
+
+-- 4: create inventory table
+
+create table inventory (
+    inventory_id int primary key,
+    sku varchar(20) not null,
+    warehouse varchar(50) not null,
+    quantity int not null default 0,
+    reorder_level int not null default 5,
+    check (quantity >= 0),
+    foreign key (sku)
+    references product(sku)
+    on delete restrict
+    on update cascade
+) engine = innodb;
+
+
+desc category;
+desc supplier;
+desc product;
+desc inventory;
+
+-- Task 3 :
+
+insert into category values
+(1, 'Electronics'),
+(2, 'Accessories'),
+(3, 'Furniture'),
+(4, 'Clothing'),
+(5, 'Footwear'),
+(6, 'Groceries'),
+(7, 'Stationery'),
+(8, 'Home Appliances'),
+(9, 'Sports'),
+(10, 'Toys');
+
+insert into supplier values
+(101, 'ABC Traders', '9876543210'),
+(102, 'XYZ Suppliers', '9876543211'),
+(103, 'Global Stores', '9876543212'),
+(104, 'Prime Distributors', '9876543213'),
+(105, 'Star Agencies', '9876543214'),
+(106, 'Metro Suppliers', '9876543215'),
+(107, 'Royal Traders', '9876543216'),
+(108, 'City Distributors', '9876543217'),
+(109, 'Best Wholesale', '9876543218'),
+(110, 'Smart Enterprises', '9876543219');
+
+insert into product values
+('S101', 'Laptop', 1, 101),
+('S102', 'Mouse', 2, 102),
+('S103', 'Office Chair', 3, 103),
+('S104', 'T Shirt', 4, 104),
+('S105', 'Shoes', 5, 105),
+('S106', 'Rice Bag', 6, 106),
+('S107', 'Notebook', 7, 107),
+('S108', 'Mixer Grinder', 8, 108),
+('S109', 'Football', 9, 109),
+('S110', 'Toy Car', 10, 110);
+
+insert into inventory values
+(1, 'S101', 'Chennai', 20, 5),
+(2, 'S102', 'Madurai', 50, 10),
+(3, 'S103', 'Sivakasi', 15, 5),
+(4, 'S104', 'Chennai', 40, 10),
+(5, 'S105', 'Madurai', 25, 5),
+(6, 'S106', 'Coimbatore', 100, 20),
+(7, 'S107', 'Sivakasi', 60, 15),
+(8, 'S108', 'Chennai', 12, 5),
+(9, 'S109', 'Madurai', 30, 10),
+(10, 'S110', 'Coimbatore', 45, 10);
+
+select * from category;
+select * from supplier;
+select * from product;
+select * from inventory;
+
+-- Failure Insertion
+
+insert into category values (1, 'Computer Parts');
+-- ERROR 1062 (23000): Duplicate entry '1' for key 'category.PRIMARY'
+
+insert into product values ('S111', 'Keyboard', 99, 101);
+-- ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails 
+
+insert into inventory values (11, 'S101', 'Chennai', -10, 5);
+-- ERROR 3819 (HY000): Check constraint 'inventory_chk_1' is violated.
+
+insert into supplier values (111, null, '9876543220');
+-- ERROR 1048 (23000): Column 'supplier_name' cannot be null
+
+-- Task 4 :
+
+-- Correct a supplier phone number
+select * from supplier where supplier_id = 101;
++-------------+---------------+----------------+
+| supplier_id | supplier_name | supplier_phone |
++-------------+---------------+----------------+
+|         101 | ABC Traders   | 9876543210     |
++-------------+---------------+----------------+
+1 row in set (0.001 sec)
+
+update supplier set supplier_phone = '9998887770' where supplier_id = 101;
+
+select * from supplier where supplier_id = 101;
++-------------+---------------+----------------+
+| supplier_id | supplier_name | supplier_phone |
++-------------+---------------+----------------+
+|         101 | ABC Traders   | 9998887770     |
++-------------+---------------+----------------+
+1 row in set (0.001 sec)
+
+-- Remove Discontinued SKUs
+select * from product where sku = 'S110';
++------+--------------+-------------+-------------+
+| sku  | product_name | category_id | supplier_id |
++------+--------------+-------------+-------------+
+| S110 | Toy Car      |          10 |         110 |
++------+--------------+-------------+-------------+
+1 row in set (0.001 sec)
+
+select * from inventory where sku = 'S110';
++--------------+------+------------+----------+---------------+
+| inventory_id | sku  | warehouse  | quantity | reorder_level |
++--------------+------+------------+----------+---------------+
+|           10 | S110 | Coimbatore |       45 |            10 |
++--------------+------+------------+----------+---------------+
+1 row in set (0.001 sec)
+
+delete from inventory where sku = 'S110';
+
+delete from product where sku = 'S110';
+
+select * from product where sku = 'S110';
+Empty set (0.001 sec)
+
+select * from inventory where sku = 'S110';
+Empty set (0.001 sec)
+
+-- Task 5 :
+
+show databases;
++--------------------+
+| Database           |
++--------------------+
+| hexaware           |
+| information_schema |
+| insurance          |
+| learnTrackdb       |
+| mysql              |
+| performance_schema |
+| retail             |
+| samples            |
+| sys                |
+| telecom_db         |
++--------------------+
+10 rows in set (0.001 sec)
+
+show tables from information_schema;
+
++---------------------------------------+
+| Tables_in_information_schema          |
++---------------------------------------+
+| ADMINISTRABLE_ROLE_AUTHORIZATIONS     |
+| APPLICABLE_ROLES                      |
+| CHARACTER_SETS                        |
+| CHECK_CONSTRAINTS                     |
+| COLLATION_CHARACTER_SET_APPLICABILITY |
+| COLLATIONS                            |
+| COLUMN_PRIVILEGES                     |
+| COLUMN_STATISTICS                     |
+| COLUMNS                               |
+| COLUMNS_EXTENSIONS                    |
+| ENABLED_ROLES                         |
+| ENGINES                               |
+| EVENTS                                |
+| FILES                                 |
+| INNODB_BUFFER_PAGE                    |
+| INNODB_BUFFER_PAGE_LRU                |
+| INNODB_BUFFER_POOL_STATS              |
+| INNODB_CACHED_INDEXES                 |
+| INNODB_CMP                            |
+| INNODB_CMP_PER_INDEX                  |
+| INNODB_CMP_PER_INDEX_RESET            |
+| INNODB_CMP_RESET                      |
+| INNODB_CMPMEM                         |
+| INNODB_CMPMEM_RESET                   |
+| INNODB_COLUMNS                        |
+| INNODB_DATAFILES                      |
+| INNODB_FIELDS                         |
+| INNODB_FOREIGN                        |
+| INNODB_FOREIGN_COLS                   |
+| INNODB_FT_BEING_DELETED               |
+| INNODB_FT_CONFIG                      |
+| INNODB_FT_DEFAULT_STOPWORD            |
+| INNODB_FT_DELETED                     |
+| INNODB_FT_INDEX_CACHE                 |
+| INNODB_FT_INDEX_TABLE                 |
+| INNODB_INDEXES                        |
+| INNODB_METRICS                        |
+| INNODB_SESSION_TEMP_TABLESPACES       |
+| INNODB_TABLES                         |
+| INNODB_TABLESPACES                    |
+| INNODB_TABLESPACES_BRIEF              |
+| INNODB_TABLESTATS                     |
+| INNODB_TEMP_TABLE_INFO                |
+| INNODB_TRX                            |
+| INNODB_VIRTUAL                        |
+| JSON_DUALITY_VIEW_COLUMNS             |
+| JSON_DUALITY_VIEW_LINKS               |
+| JSON_DUALITY_VIEW_TABLES              |
+| JSON_DUALITY_VIEWS                    |
+| KEY_COLUMN_USAGE                      |
+| KEYWORDS                              |
+| LIBRARIES                             |
+| OPTIMIZER_TRACE                       |
+| PARAMETERS                            |
+| PARTITIONS                            |
+| PLUGINS                               |
+| PROCESSLIST                           |
+| PROFILING                             |
+| REFERENTIAL_CONSTRAINTS               |
+| RESOURCE_GROUPS                       |
+| ROLE_COLUMN_GRANTS                    |
+| ROLE_ROUTINE_GRANTS                   |
+| ROLE_TABLE_GRANTS                     |
+| ROUTINE_LIBRARIES                     |
+| ROUTINES                              |
+| SCHEMA_PRIVILEGES                     |
+| SCHEMATA                              |
+| SCHEMATA_EXTENSIONS                   |
+| ST_GEOMETRY_COLUMNS                   |
+| ST_SPATIAL_REFERENCE_SYSTEMS          |
+| ST_UNITS_OF_MEASURE                   |
+| STATISTICS                            |
+| TABLE_CONSTRAINTS                     |
+| TABLE_CONSTRAINTS_EXTENSIONS          |
+| TABLE_PRIVILEGES                      |
+| TABLES                                |
+| TABLES_EXTENSIONS                     |
+| TABLESPACES_EXTENSIONS                |
+| TRIGGERS                              |
+| USER_ATTRIBUTES                       |
+| USER_PRIVILEGES                       |
+| VIEW_ROUTINE_USAGE                    |
+| VIEW_TABLE_USAGE                      |
+| VIEWS                                 |
++---------------------------------------+
+84 rows in set (0.004 sec)
+
+show tables from mysql;
+
++------------------------------------------------------+
+| Tables_in_mysql                                      |
++------------------------------------------------------+
+| columns_priv                                         |
+| component                                            |
+| db                                                   |
+| default_roles                                        |
+| engine_cost                                          |
+| func                                                 |
+| general_log                                          |
+| global_grants                                        |
+| gtid_executed                                        |
+| help_category                                        |
+| help_keyword                                         |
+| help_relation                                        |
+| help_topic                                           |
+| innodb_index_stats                                   |
+| innodb_table_stats                                   |
+| ndb_binlog_index                                     |
+| password_history                                     |
+| plugin                                               |
+| procs_priv                                           |
+| proxies_priv                                         |
+| replication_asynchronous_connection_failover         |
+| replication_asynchronous_connection_failover_managed |
+| replication_group_configuration_version              |
+| replication_group_member_actions                     |
+| role_edges                                           |
+| server_cost                                          |
+| servers                                              |
+| slave_master_info                                    |
+| slave_relay_log_info                                 |
+| slave_worker_info                                    |
+| slow_log                                             |
+| tables_priv                                          |
+| time_zone                                            |
+| time_zone_leap_second                                |
+| time_zone_name                                       |
+| time_zone_transition                                 |
+| time_zone_transition_type                            |
+| user                                                 |
++------------------------------------------------------+
+38 rows in set (0.002 sec)
+
+show tables from performance_schema;
+
++------------------------------------------------------+
+| Tables_in_performance_schema                         |
++------------------------------------------------------+
+| accounts                                             |
+| binary_log_transaction_compression_stats             |
+| cond_instances                                       |
+| data_lock_waits                                      |
+| data_locks                                           |
+| error_log                                            |
+| events_errors_summary_by_account_by_error            |
+| events_errors_summary_by_host_by_error               |
+| events_errors_summary_by_thread_by_error             |
+| events_errors_summary_by_user_by_error               |
+| events_errors_summary_global_by_error                |
+| events_stages_current                                |
+| events_stages_history                                |
+| events_stages_history_long                           |
+| events_stages_summary_by_account_by_event_name       |
+| events_stages_summary_by_host_by_event_name          |
+| events_stages_summary_by_thread_by_event_name        |
+| events_stages_summary_by_user_by_event_name          |
+| events_stages_summary_global_by_event_name           |
+| events_statements_current                            |
+| events_statements_histogram_by_digest                |
+| events_statements_histogram_global                   |
+| events_statements_history                            |
+| events_statements_history_long                       |
+| events_statements_summary_by_account_by_event_name   |
+| events_statements_summary_by_digest                  |
+| events_statements_summary_by_host_by_event_name      |
+| events_statements_summary_by_program                 |
+| events_statements_summary_by_thread_by_event_name    |
+| events_statements_summary_by_user_by_event_name      |
+| events_statements_summary_global_by_event_name       |
+| events_transactions_current                          |
+| events_transactions_history                          |
+| events_transactions_history_long                     |
+| events_transactions_summary_by_account_by_event_name |
+| events_transactions_summary_by_host_by_event_name    |
+| events_transactions_summary_by_thread_by_event_name  |
+| events_transactions_summary_by_user_by_event_name    |
+| events_transactions_summary_global_by_event_name     |
+| events_waits_current                                 |
+| events_waits_history                                 |
+| events_waits_history_long                            |
+| events_waits_summary_by_account_by_event_name        |
+| events_waits_summary_by_host_by_event_name           |
+| events_waits_summary_by_instance                     |
+| events_waits_summary_by_thread_by_event_name         |
+| events_waits_summary_by_user_by_event_name           |
+| events_waits_summary_global_by_event_name            |
+| file_instances                                       |
+| file_summary_by_event_name                           |
+| file_summary_by_instance                             |
+| global_status                                        |
+| global_variable_attributes                           |
+| global_variables                                     |
+| host_cache                                           |
+| hosts                                                |
+| innodb_redo_log_files                                |
+| keyring_component_status                             |
+| keyring_keys                                         |
+| log_status                                           |
+| memory_summary_by_account_by_event_name              |
+| memory_summary_by_host_by_event_name                 |
+| memory_summary_by_thread_by_event_name               |
+| memory_summary_by_user_by_event_name                 |
+| memory_summary_global_by_event_name                  |
+| metadata_locks                                       |
+| mutex_instances                                      |
+| objects_summary_global_by_type                       |
+| performance_timers                                   |
+| persisted_variables                                  |
+| prepared_statements_instances                        |
+| processlist                                          |
+| replication_applier_configuration                    |
+| replication_applier_filters                          |
+| replication_applier_global_filters                   |
+| replication_applier_status                           |
+| replication_applier_status_by_coordinator            |
+| replication_applier_status_by_worker                 |
+| replication_asynchronous_connection_failover         |
+| replication_asynchronous_connection_failover_managed |
+| replication_connection_configuration                 |
+| replication_connection_status                        |
+| replication_group_member_stats                       |
+| replication_group_members                            |
+| rwlock_instances                                     |
+| session_account_connect_attrs                        |
+| session_connect_attrs                                |
+| session_status                                       |
+| session_variables                                    |
+| setup_actors                                         |
+| setup_consumers                                      |
+| setup_instruments                                    |
+| setup_loggers                                        |
+| setup_meters                                         |
+| setup_metrics                                        |
+| setup_objects                                        |
+| setup_threads                                        |
+| socket_instances                                     |
+| socket_summary_by_event_name                         |
+| socket_summary_by_instance                           |
+| status_by_account                                    |
+| status_by_host                                       |
+| status_by_thread                                     |
+| status_by_user                                       |
+| table_handles                                        |
+| table_io_waits_summary_by_index_usage                |
+| table_io_waits_summary_by_table                      |
+| table_lock_waits_summary_by_table                    |
+| threads                                              |
+| tls_channel_status                                   |
+| user_defined_functions                               |
+| user_variables_by_thread                             |
+| users                                                |
+| variables_by_thread                                  |
+| variables_info                                       |
+| variables_metadata                                   |
++------------------------------------------------------+
+116 rows in set (0.002 sec)
+
+show tables from sys;
+
++-----------------------------------------------+
+| Tables_in_sys                                 |
++-----------------------------------------------+
+| host_summary                                  |
+| host_summary_by_file_io                       |
+| host_summary_by_file_io_type                  |
+| host_summary_by_stages                        |
+| host_summary_by_statement_latency             |
+| host_summary_by_statement_type                |
+| innodb_buffer_stats_by_schema                 |
+| innodb_buffer_stats_by_table                  |
+| innodb_lock_waits                             |
+| io_by_thread_by_latency                       |
+| io_global_by_file_by_bytes                    |
+| io_global_by_file_by_latency                  |
+| io_global_by_wait_by_bytes                    |
+| io_global_by_wait_by_latency                  |
+| latest_file_io                                |
+| memory_by_host_by_current_bytes               |
+| memory_by_thread_by_current_bytes             |
+| memory_by_user_by_current_bytes               |
+| memory_global_by_current_bytes                |
+| memory_global_total                           |
+| metrics                                       |
+| processlist                                   |
+| ps_check_lost_instrumentation                 |
+| schema_auto_increment_columns                 |
+| schema_index_statistics                       |
+| schema_object_overview                        |
+| schema_redundant_indexes                      |
+| schema_table_lock_waits                       |
+| schema_table_statistics                       |
+| schema_table_statistics_with_buffer           |
+| schema_tables_with_full_table_scans           |
+| schema_unused_indexes                         |
+| session                                       |
+| session_ssl_status                            |
+| statement_analysis                            |
+| statements_with_errors_or_warnings            |
+| statements_with_full_table_scans              |
+| statements_with_runtimes_in_95th_percentile   |
+| statements_with_sorting                       |
+| statements_with_temp_tables                   |
+| sys_config                                    |
+| user_summary                                  |
+| user_summary_by_file_io                       |
+| user_summary_by_file_io_type                  |
+| user_summary_by_stages                        |
+| user_summary_by_statement_latency             |
+| user_summary_by_statement_type                |
+| version                                       |
+| wait_classes_global_by_avg_latency            |
+| wait_classes_global_by_latency                |
+| waits_by_host_by_latency                      |
+| waits_by_user_by_latency                      |
+| waits_global_by_latency                       |
+| x$host_summary                                |
+| x$host_summary_by_file_io                     |
+| x$host_summary_by_file_io_type                |
+| x$host_summary_by_stages                      |
+| x$host_summary_by_statement_latency           |
+| x$host_summary_by_statement_type              |
+| x$innodb_buffer_stats_by_schema               |
+| x$innodb_buffer_stats_by_table                |
+| x$innodb_lock_waits                           |
+| x$io_by_thread_by_latency                     |
+| x$io_global_by_file_by_bytes                  |
+| x$io_global_by_file_by_latency                |
+| x$io_global_by_wait_by_bytes                  |
+| x$io_global_by_wait_by_latency                |
+| x$latest_file_io                              |
+| x$memory_by_host_by_current_bytes             |
+| x$memory_by_thread_by_current_bytes           |
+| x$memory_by_user_by_current_bytes             |
+| x$memory_global_by_current_bytes              |
+| x$memory_global_total                         |
+| x$processlist                                 |
+| x$ps_digest_95th_percentile_by_avg_us         |
+| x$ps_digest_avg_latency_distribution          |
+| x$ps_schema_table_statistics_io               |
+| x$schema_flattened_keys                       |
+| x$schema_index_statistics                     |
+| x$schema_table_lock_waits                     |
+| x$schema_table_statistics                     |
+| x$schema_table_statistics_with_buffer         |
+| x$schema_tables_with_full_table_scans         |
+| x$session                                     |
+| x$statement_analysis                          |
+| x$statements_with_errors_or_warnings          |
+| x$statements_with_full_table_scans            |
+| x$statements_with_runtimes_in_95th_percentile |
+| x$statements_with_sorting                     |
+| x$statements_with_temp_tables                 |
+| x$user_summary                                |
+| x$user_summary_by_file_io                     |
+| x$user_summary_by_file_io_type                |
+| x$user_summary_by_stages                      |
+| x$user_summary_by_statement_latency           |
+| x$user_summary_by_statement_type              |
+| x$wait_classes_global_by_avg_latency          |
+| x$wait_classes_global_by_latency              |
+| x$waits_by_host_by_latency                    |
+| x$waits_by_user_by_latency                    |
+| x$waits_global_by_latency                     |
++-----------------------------------------------+
+101 rows in set (0.010 sec)
+
+select table_name, engine, table_rows
+from information_schema.tables
+where table_schema = 'retail_inventory' and table_type = 'BASE TABLE';
+Empty set (0.002 sec)
+
+select column_name, data_type, is_nullable, column_key
+from information_schema.columns
+where table_schema = 'retail_inventory' and table_name = 'inventory';
+
+select table_name, column_name, constraint_name, referenced_table_name
+from information_schema.key_column_usage
+where table_schema = 'retail_inventory'
+and referenced_table_name is not null;
