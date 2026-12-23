@@ -1,8 +1,6 @@
 create database retail;
 use retail;
 
-USE retail_sales;
-
 -- Customers Table
 CREATE TABLE customers (
     customer_id INT PRIMARY KEY,
